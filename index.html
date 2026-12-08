@@ -29,11 +29,12 @@
   header { padding: clamp(28px, 6vw, 72px) 16px clamp(20px, 4vw, 40px); text-align: center; }
   h1 { font-weight: 400; font-size: clamp(22px, 3.6vw, 44px); letter-spacing: .02em; line-height: 1.2; color: var(--fg); }
   .sub { margin-top: 12px; font-size: clamp(13px, 1.4vw, 16px); color: var(--muted); letter-spacing: .03em; }
-  .about { text-align: center; padding: 0 16px clamp(48px, 8vw, 96px); font-size: clamp(14px, 1.4vw, 16px); color: var(--muted); }
+  .about { text-align: center; padding: 0 16px clamp(28px, 4vw, 48px); font-size: clamp(14px, 1.4vw, 16px); color: var(--muted); }
   .about a { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
 
   .hero { padding: 0 clamp(16px, 5vw, 80px); }
   .hero video { display: block; width: 100%; height: auto; background: #000; }
+  .hero.second { padding-bottom: clamp(48px, 8vw, 96px); }
 
   /* full-width single-row carousel */
   .carousel { padding: clamp(32px, 6vw, 72px) 0 clamp(32px, 6vw, 72px); overflow: hidden; }
@@ -76,6 +77,10 @@
   <section class="about">
     <p><a href="https://www.prtfl.co.il/archives/271283" target="_blank" rel="noopener">Read more</a> about the exhibition</p>
   </section>
+
+  <section class="hero second">
+    <video id="film2" src="assets/video2.mp4" autoplay muted loop playsinline preload="auto"></video>
+  </section>
 </main>
 
 <div class="lightbox" id="lb"><img alt=""></div>
@@ -89,6 +94,13 @@
   addEventListener('load', start);
   start();
   v.addEventListener('error', () => { v.parentElement.style.display = 'none'; });
+
+  const v2 = document.getElementById('film2');
+  const start2 = () => { v2.muted = true; const p = v2.play(); if (p) p.catch(() => {}); };
+  v2.addEventListener('canplay', start2, { once: true });
+  addEventListener('load', start2);
+  start2();
+  v2.addEventListener('error', () => { v2.parentElement.style.display = 'none'; });
 
   const lb = document.getElementById('lb'), lbImg = lb.querySelector('img');
   const track = document.getElementById('track');
