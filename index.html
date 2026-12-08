@@ -98,7 +98,7 @@
 
   const v2 = document.getElementById('film2');
   // 4K only when the video is shown wider than 1920 real pixels; phones and small screens get 1080p
-  v2.src = (innerWidth * (devicePixelRatio || 1) > 1920) ? 'assets/video2.mp4' : 'assets/video2-1080.mp4';
+  v2.src = (Math.min(innerWidth, 960) * (devicePixelRatio || 1) > 1920) ? 'assets/video2.mp4' : 'assets/video2-1080.mp4';
   const start2 = () => { v2.muted = true; const p = v2.play(); if (p) p.catch(() => {}); };
   v2.addEventListener('canplay', start2, { once: true });
   addEventListener('load', start2);
