@@ -6,7 +6,7 @@
 <title>Individuals: Seeing the Unseen</title>
 <meta name="description" content="Individuals: Seeing the Unseen — part of the exhibition “Seeing the Unseen”.">
 <style>
-  :root { --bg: #000; --fg: #fff; --muted: #b5b5b5; --gap: clamp(10px, 1.6vw, 20px); }
+  :root { --bg: #000; --fg: #fff; --muted: #b5b5b5; --gap: clamp(10px, 1.6vw, 20px); --cgap: clamp(24px, 3.5vw, 56px); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: var(--bg); color: var(--fg); }
   body { min-height: 100vh; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-x: hidden; }
@@ -29,7 +29,8 @@
   header { padding: clamp(28px, 6vw, 72px) 16px clamp(20px, 4vw, 40px); text-align: center; }
   h1 { font-weight: 400; font-size: clamp(22px, 3.6vw, 44px); letter-spacing: .02em; line-height: 1.2; color: var(--fg); }
   .sub { margin-top: 12px; font-size: clamp(13px, 1.4vw, 16px); color: var(--muted); letter-spacing: .03em; }
-  .more { display: inline-block; margin-top: 18px; font-size: 14px; color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
+  .about { text-align: center; padding: 0 16px clamp(48px, 8vw, 96px); font-size: clamp(14px, 1.4vw, 16px); color: var(--muted); }
+  .about a { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
 
   .hero { padding: 0 clamp(16px, 5vw, 80px); }
   .hero video { display: block; width: 100%; height: auto; background: #000; }
@@ -37,12 +38,12 @@
   /* full-width single-row carousel */
   .carousel { padding: clamp(32px, 6vw, 72px) 0 clamp(32px, 6vw, 72px); overflow: hidden; }
   .track {
-    display: flex; gap: var(--gap); width: max-content; will-change: transform;
+    display: flex; gap: var(--cgap); width: max-content; will-change: transform;
     cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
   }
   .track.dragging { cursor: grabbing; }
   .track figure { flex: 0 0 auto; }
-  .track img { display: block; height: clamp(260px, 62vh, 720px); width: auto; pointer-events: none; -webkit-user-drag: none; }
+  .track img { display: block; height: clamp(220px, 50vh, 580px); width: auto; pointer-events: none; -webkit-user-drag: none; }
 
   .lightbox {
     position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.94);
@@ -57,7 +58,6 @@
   <header>
     <h1>Individuals: Seeing the Unseen</h1>
     <p class="sub">Part of the exhibition “Seeing the Unseen”</p>
-    <a class="more" href="https://www.prtfl.co.il/archives/271283" target="_blank" rel="noopener">Read more</a>
   </header>
 
   <section class="hero">
@@ -71,6 +71,10 @@
       <figure><img src="assets/3.jpg" width="1334" height="2000" alt="Vertical detail of the grid" decoding="async"></figure>
       <figure><img src="assets/5.jpg" width="1334" height="2000" alt="The grid seen through a stone archway" decoding="async"></figure>
     </div>
+  </section>
+
+  <section class="about">
+    <p><a href="https://www.prtfl.co.il/archives/271283" target="_blank" rel="noopener">Read more</a> about the exhibition</p>
   </section>
 </main>
 
