@@ -35,20 +35,14 @@
   .hero video { display: block; width: 100%; height: auto; background: #000; }
 
   /* full-width single-row carousel */
-  .carousel { padding: clamp(32px, 6vw, 72px) 0 clamp(24px, 4vw, 48px); }
+  .carousel { padding: clamp(32px, 6vw, 72px) 0 clamp(32px, 6vw, 72px); overflow: hidden; }
   .track {
-    display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory;
-    padding: 0 clamp(16px, 5vw, 80px); scroll-padding: 0 clamp(16px, 5vw, 80px);
-    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    display: flex; gap: var(--gap); width: max-content; will-change: transform;
+    cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
   }
-  .track::-webkit-scrollbar { display: none; }
-  .track figure { flex: 0 0 auto; scroll-snap-align: start; cursor: zoom-in; }
-  .track img { display: block; height: clamp(260px, 62vh, 720px); width: auto; }
-  .controls { display: flex; justify-content: center; gap: 12px; margin-top: 20px; }
-  .controls button {
-    font: inherit; font-size: 16px; color: var(--fg); background: transparent;
-    border: 1px solid rgba(255,255,255,.5); width: 44px; height: 44px; cursor: pointer;
-  }
+  .track.dragging { cursor: grabbing; }
+  .track figure { flex: 0 0 auto; }
+  .track img { display: block; height: clamp(260px, 62vh, 720px); width: auto; pointer-events: none; -webkit-user-drag: none; }
 
   .lightbox {
     position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.94);
@@ -77,10 +71,6 @@
       <figure><img src="assets/3.jpg" width="1334" height="2000" alt="Vertical detail of the grid" decoding="async"></figure>
       <figure><img src="assets/5.jpg" width="1334" height="2000" alt="The grid seen through a stone archway" decoding="async"></figure>
     </div>
-    <div class="controls">
-      <button type="button" id="prev" aria-label="Previous image">←</button>
-      <button type="button" id="next" aria-label="Next image">→</button>
-    </div>
   </section>
 </main>
 
@@ -98,18 +88,50 @@
 
   const lb = document.getElementById('lb'), lbImg = lb.querySelector('img');
   const track = document.getElementById('track');
-  const step = dir => {
-    const figs = [...track.children], x = track.scrollLeft, pad = parseFloat(getComputedStyle(track).paddingLeft);
-    const pos = figs.map(f => f.offsetLeft - pad);
-    const target = dir > 0 ? pos.find(p => p > x + 2) : [...pos].reverse().find(p => p < x - 2);
-    track.scrollTo({ left: target ?? (dir > 0 ? 0 : track.scrollWidth), behavior: 'smooth' });
-  };
-  document.getElementById('prev').addEventListener('click', () => step(-1));
-  document.getElementById('next').addEventListener('click', () => step(1));
+  // endless strip: two extra copies so it can loop seamlessly
+  const originals = [...track.children];
+  for (let k = 0; k < 2; k++) originals.forEach(f => {
+    const c = f.cloneNode(true); c.setAttribute('aria-hidden', 'true'); track.appendChild(c);
+  });
 
-  document.querySelectorAll('.track img').forEach(img => img.addEventListener('click', () => {
-    lbImg.src = img.src; lbImg.alt = img.alt; lb.classList.add('open');
-  }));
+  const SPEED = 40;              // px per second, drifting to the right
+  let setW = 0, x = 0, last = 0, dragging = false, startX = 0, startOff = 0, moved = 0;
+  const measure = () => {
+    const kids = track.children, n = originals.length;
+    setW = kids[n].offsetLeft - kids[0].offsetLeft;   // width of one full set incl. gaps
+    if (!x) x = -setW;
+  };
+  const wrap = () => { if (setW) { while (x > -setW) x -= setW; while (x < -2 * setW) x += setW; } };
+  const render = () => { track.style.transform = `translate3d(${x}px,0,0)`; };
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tick = t => {
+    const dt = last ? Math.min((t - last) / 1000, 0.1) : 0; last = t;
+    if (!dragging && !reduced && !lb.classList.contains('open')) x += SPEED * dt;
+    wrap(); render(); requestAnimationFrame(tick);
+  };
+  measure(); addEventListener('load', measure); addEventListener('resize', () => { measure(); wrap(); });
+  requestAnimationFrame(tick);
+
+  track.addEventListener('pointerdown', e => {
+    dragging = true; moved = 0; startX = e.clientX; startOff = x;
+    track.setPointerCapture(e.pointerId); track.classList.add('dragging');
+  });
+  track.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX; moved = Math.max(moved, Math.abs(dx));
+    x = startOff + dx; wrap(); startOff = x - dx;
+  });
+  const endDrag = e => {
+    if (!dragging) return;
+    dragging = false; track.classList.remove('dragging');
+    if (moved < 5 && e.type === 'pointerup') {          // a tap/click, not a drag: open the image
+      const fig = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.parentElement === track);
+      const img = fig && fig.querySelector('img');
+      if (img) { lbImg.src = img.src; lbImg.alt = img.alt; lb.classList.add('open'); }
+    }
+  };
+  track.addEventListener('pointerup', endDrag);
+  track.addEventListener('pointercancel', endDrag);
   lb.addEventListener('click', () => lb.classList.remove('open'));
   addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
 </script>
