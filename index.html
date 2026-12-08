@@ -15,7 +15,7 @@
   body::before {
     content: ""; position: fixed; inset: -50%; z-index: 0; pointer-events: none;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='linear' slope='3' intercept='-1'/><feFuncG type='linear' slope='3' intercept='-1'/><feFuncB type='linear' slope='3' intercept='-1'/><feFuncA type='linear' slope='0' intercept='1'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-    mix-blend-mode: screen; opacity: .32; animation: grain .8s steps(6) infinite;
+    mix-blend-mode: screen; opacity: .14; animation: grain .8s steps(6) infinite;
   }
   @keyframes grain {
     0% { transform: translate(0,0) } 20% { transform: translate(-3%,2%) }
@@ -31,16 +31,24 @@
   .sub { margin-top: 12px; font-size: clamp(13px, 1.4vw, 16px); color: var(--muted); letter-spacing: .03em; }
   .more { display: inline-block; margin-top: 18px; font-size: 14px; color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
 
-  .hero { width: 100%; background: #000; }
-  .hero video { display: block; width: 100%; height: auto; }
+  .hero { padding: 0 clamp(16px, 5vw, 80px); }
+  .hero video { display: block; width: 100%; height: auto; background: #000; }
 
-  .gallery {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap);
-    padding: clamp(32px, 6vw, 72px) 16px; max-width: 900px; margin: 0 auto;
+  /* full-width single-row carousel */
+  .carousel { padding: clamp(32px, 6vw, 72px) 0 clamp(24px, 4vw, 48px); }
+  .track {
+    display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory;
+    padding: 0 clamp(16px, 5vw, 80px); scroll-padding: 0 clamp(16px, 5vw, 80px);
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
   }
-  .gallery figure { cursor: zoom-in; }
-  .gallery .wide { grid-column: 1 / -1; }
-  .gallery img { display: block; width: 100%; height: auto; }
+  .track::-webkit-scrollbar { display: none; }
+  .track figure { flex: 0 0 auto; scroll-snap-align: start; cursor: zoom-in; }
+  .track img { display: block; height: clamp(260px, 62vh, 720px); width: auto; }
+  .controls { display: flex; justify-content: center; gap: 12px; margin-top: 20px; }
+  .controls button {
+    font: inherit; font-size: 16px; color: var(--fg); background: transparent;
+    border: 1px solid rgba(255,255,255,.5); width: 44px; height: 44px; cursor: pointer;
+  }
 
   .lightbox {
     position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.94);
@@ -62,12 +70,17 @@
     <video id="film" src="assets/movie.mp4" autoplay muted loop playsinline preload="auto"></video>
   </section>
 
-  <section class="gallery" aria-label="Installation views">
-    <figure class="wide"><img src="assets/4.jpg" width="2000" height="1334" alt="Full projected grid of electron-microscope images" loading="lazy" decoding="async"></figure>
-    <figure><img src="assets/1.jpg" width="2000" height="1334" alt="Detail of the image grid" loading="lazy" decoding="async"></figure>
-    <figure><img src="assets/2.jpg" width="2000" height="1334" alt="Close-up of nine tiles" loading="lazy" decoding="async"></figure>
-    <figure><img src="assets/3.jpg" width="1334" height="2000" alt="Vertical detail of the grid" loading="lazy" decoding="async"></figure>
-    <figure><img src="assets/5.jpg" width="1334" height="2000" alt="The grid seen through a stone archway" loading="lazy" decoding="async"></figure>
+  <section class="carousel" aria-label="Installation views">
+    <div class="track" id="track">
+      <figure><img src="assets/1.jpg" width="2000" height="1334" alt="Detail of the image grid" decoding="async"></figure>
+      <figure><img src="assets/2.jpg" width="2000" height="1334" alt="Close-up of nine tiles" decoding="async"></figure>
+      <figure><img src="assets/3.jpg" width="1334" height="2000" alt="Vertical detail of the grid" decoding="async"></figure>
+      <figure><img src="assets/5.jpg" width="1334" height="2000" alt="The grid seen through a stone archway" decoding="async"></figure>
+    </div>
+    <div class="controls">
+      <button type="button" id="prev" aria-label="Previous image">←</button>
+      <button type="button" id="next" aria-label="Next image">→</button>
+    </div>
   </section>
 </main>
 
@@ -84,7 +97,17 @@
   v.addEventListener('error', () => { v.parentElement.style.display = 'none'; });
 
   const lb = document.getElementById('lb'), lbImg = lb.querySelector('img');
-  document.querySelectorAll('.gallery img').forEach(img => img.addEventListener('click', () => {
+  const track = document.getElementById('track');
+  const step = dir => {
+    const figs = [...track.children], x = track.scrollLeft, pad = parseFloat(getComputedStyle(track).paddingLeft);
+    const pos = figs.map(f => f.offsetLeft - pad);
+    const target = dir > 0 ? pos.find(p => p > x + 2) : [...pos].reverse().find(p => p < x - 2);
+    track.scrollTo({ left: target ?? (dir > 0 ? 0 : track.scrollWidth), behavior: 'smooth' });
+  };
+  document.getElementById('prev').addEventListener('click', () => step(-1));
+  document.getElementById('next').addEventListener('click', () => step(1));
+
+  document.querySelectorAll('.track img').forEach(img => img.addEventListener('click', () => {
     lbImg.src = img.src; lbImg.alt = img.alt; lb.classList.add('open');
   }));
   lb.addEventListener('click', () => lb.classList.remove('open'));
